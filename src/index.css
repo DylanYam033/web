@@ -565,3 +565,21 @@ h3 {
     flex-direction: column;
   }
 }
+
+.icon-btn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.is-spinning svg {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-spinning svg {
+    animation: none;
+  }
+}
