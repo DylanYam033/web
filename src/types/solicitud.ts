@@ -25,6 +25,8 @@ export interface Solicitud {
   fechaActualizacion: string;
 }
 
+export type ResumenEstados = { total: number } & Record<EstadoSolicitud, number>;
+
 export const ESTADO_LABEL: Record<EstadoSolicitud, string> = {
   pendiente: 'Pendiente',
   en_proceso: 'En proceso',

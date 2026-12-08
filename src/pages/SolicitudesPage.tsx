@@ -3,8 +3,15 @@ import { useSearchParams } from 'react-router-dom';
 import { solicitudesApi } from '../lib/api';
 import { EstadoFilter } from '../components/admin/EstadoFilter';
 import { SolicitudesTable } from '../components/admin/SolicitudesTable';
+import { SolicitudDetalleModal } from '../components/admin/SolicitudDetalleModal';
 import { Toast, type ToastMessage } from '../components/Toast';
-import { ESTADO_LABEL, isEstado, type EstadoSolicitud, type Solicitud } from '../types/solicitud';
+import {
+  ESTADO_LABEL,
+  isEstado,
+  type EstadoSolicitud,
+  type ResumenEstados,
+  type Solicitud,
+} from '../types/solicitud';
 
 type Carga =
   | { status: 'loading' }
@@ -22,6 +29,9 @@ export function SolicitudesPage() {
 
   const [reloadKey, setReloadKey] = useState(0);
   const [resultado, setResultado] = useState<Resultado | null>(null);
+  const [resumen, setResumen] = useState<ResumenEstados | null>(null);
+  const [resumenVersion, setResumenVersion] = useState(0);
+  const [detalleId, setDetalleId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const key = `${estado ?? 'todas'}#${reloadKey}`;
@@ -37,6 +47,18 @@ export function SolicitudesPage() {
       cancelled = true;
     };
   }, [estado, key]);
+
+  // Los contadores se recargan con "Actualizar" y después de cada cambio de estado
+  useEffect(() => {
+    let cancelled = false;
+    solicitudesApi
+      .resumen()
+      .then((r) => !cancelled && setResumen(r))
+      .catch(() => {}); // sin contadores se muestra "–"; la tabla ya informa el error
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey, resumenVersion]);
 
   const reintentar = () => setReloadKey((k) => k + 1);
   const cerrarToast = useCallback(() => setToast(null), []);
@@ -54,6 +76,7 @@ export function SolicitudesPage() {
         .filter((s) => !estado || s.estado === estado);
       return { ...r, data };
     });
+    setResumenVersion((v) => v + 1);
     setToast({ id: Date.now(), kind: 'success', text: `Solicitud ${actualizada.id.slice(0, 8)} → ${ESTADO_LABEL[actualizada.estado]}` });
   }
 
@@ -66,18 +89,14 @@ export function SolicitudesPage() {
       <div className="panel-header">
         <div>
           <h1>Solicitudes de mantenimiento</h1>
-          {carga.status === 'ok' && (
-            <p className="muted">
-              {carga.data.length} {carga.data.length === 1 ? 'solicitud' : 'solicitudes'}
-            </p>
-          )}
+          <p className="muted">Gestiona y da seguimiento a las solicitudes de los residentes</p>
         </div>
         <button type="button" className="btn btn-secondary" onClick={reintentar} disabled={carga.status === 'loading'}>
           Actualizar
         </button>
       </div>
 
-      <EstadoFilter value={estado} onChange={cambiarFiltro} />
+      <EstadoFilter value={estado} resumen={resumen} onChange={cambiarFiltro} />
 
       {carga.status === 'loading' && <p className="page-status">Cargando solicitudes…</p>}
 
@@ -99,7 +118,21 @@ export function SolicitudesPage() {
       )}
 
       {carga.status === 'ok' && carga.data.length > 0 && (
-        <SolicitudesTable solicitudes={carga.data} onUpdated={onUpdated} onError={onError} />
+        <SolicitudesTable
+          solicitudes={carga.data}
+          onVerDetalle={setDetalleId}
+          onUpdated={onUpdated}
+          onError={onError}
+        />
+      )}
+
+      {detalleId && (
+        <SolicitudDetalleModal
+          id={detalleId}
+          onClose={() => setDetalleId(null)}
+          onUpdated={onUpdated}
+          onError={onError}
+        />
       )}
 
       <Toast toast={toast} onClose={cerrarToast} />

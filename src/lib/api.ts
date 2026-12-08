@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import type { EstadoSolicitud, Solicitud } from '../types/solicitud';
+import type { EstadoSolicitud, ResumenEstados, Solicitud } from '../types/solicitud';
 
 const BASE = import.meta.env.VITE_API_URL;
 
@@ -43,6 +43,10 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 export const solicitudesApi = {
   listar: (estado: EstadoSolicitud | null) =>
     api<Solicitud[]>(`/api/solicitudes${estado ? `?estado=${estado}` : ''}`),
+
+  resumen: () => api<ResumenEstados>('/api/solicitudes/resumen'),
+
+  obtener: (id: string) => api<Solicitud>(`/api/solicitudes/${id}`),
 
   cambiarEstado: (id: string, estado: EstadoSolicitud) =>
     api<Solicitud>(`/api/solicitudes/${id}/estado`, {
