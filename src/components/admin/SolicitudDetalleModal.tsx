@@ -5,13 +5,14 @@ import {
   ESTADO_LABEL,
   TIPO_SERVICIO_LABEL,
   type Solicitud,
+  type SolicitudDetalle,
 } from '../../types/solicitud';
 import { CambiarEstadoButton } from './CambiarEstadoButton';
 import { EstadoBadge } from './EstadoBadge';
 
 const fecha = new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeStyle: 'short' });
 
-type Detalle = { id: string } & ({ status: 'ok'; data: Solicitud } | { status: 'error'; message: string });
+type Detalle = { id: string } & ({ status: 'ok'; data: SolicitudDetalle } | { status: 'error'; message: string });
 
 interface Props {
   id: string;
@@ -43,7 +44,8 @@ export function SolicitudDetalleModal({ id, onClose, onUpdated, onError }: Props
   const actual = detalle?.id === id ? detalle : null;
 
   function handleUpdated(s: Solicitud) {
-    setDetalle({ id, status: 'ok', data: s });
+    // La respuesta del PATCH no trae fotos: se conservan las ya cargadas
+    setDetalle((d) => (d?.status === 'ok' ? { ...d, data: { ...d.data, ...s } } : d));
     onUpdated(s);
   }
 
@@ -112,6 +114,21 @@ export function SolicitudDetalleModal({ id, onClose, onUpdated, onError }: Props
             <div className="detail-desc">
               <h3>Descripción</h3>
               <p>{actual.data.descripcion}</p>
+            </div>
+
+            <div className="detail-desc">
+              <h3>Fotos del residente</h3>
+              {actual.data.adjuntos.length === 0 ? (
+                <p className="muted">El residente no adjuntó fotos.</p>
+              ) : (
+                <div className="detail-fotos">
+                  {actual.data.adjuntos.map((a, i) => (
+                    <a key={a.id} href={a.url} target="_blank" rel="noreferrer" title="Abrir en tamaño completo">
+                      <img src={a.url} alt={`Foto ${i + 1} de la solicitud`} loading="lazy" />
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
 
             <footer className="modal-footer">

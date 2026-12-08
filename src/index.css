@@ -583,3 +583,25 @@ h3 {
     animation: none;
   }
 }
+
+.detail-fotos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 8px;
+}
+.detail-fotos a {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.detail-fotos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s;
+}
+.detail-fotos a:hover img {
+  transform: scale(1.04);
+}
