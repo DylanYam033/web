@@ -168,9 +168,9 @@ h3 {
 }
 
 .app-main {
-  max-width: 1200px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 24px clamp(16px, 3vw, 32px);
 }
 
 /* ---------- Utilidades ---------- */
@@ -507,7 +507,7 @@ h3 {
   color: var(--secondary);
 }
 .cell-desc {
-  max-width: 280px;
+  max-width: 420px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
