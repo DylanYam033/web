@@ -1,7 +1,8 @@
 import { supabase } from './supabase';
 import type { EstadoSolicitud, ResumenEstados, Solicitud, SolicitudDetalle } from '../types/solicitud';
 
-const BASE = import.meta.env.VITE_API_URL;
+// Sin "/" final para no generar URLs como https://api.app//api/solicitudes
+const BASE = import.meta.env.VITE_API_URL.replace(/\/+$/, '');
 
 export class ApiError extends Error {
   readonly status: number;
